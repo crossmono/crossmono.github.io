@@ -1,11 +1,11 @@
-CrossMono 0.2.0-rc.2 firmware licences
-======================================
+CrossMono 0.2.1 firmware licences
+=================================
 
-Release: 0.2.0-rc.2
-Source commit: 139e556535872b7c0581adff43811b2c0fb59192
+Release: 0.2.1
+Source commit: 1ac8e1e5ec2d685c28a40a6173666b6f20f54c5b
 FreeInk SDK commit: 6a208c0c46cce99bafa334bc4f171f5e558c5195
-Build environment: papermono-gh_release_rc
-Source: https://github.com/nandanito/crossmono/tree/139e556535872b7c0581adff43811b2c0fb59192
+Build environment: papermono-gh_release
+Source: https://github.com/nandanito/crossmono/tree/1ac8e1e5ec2d685c28a40a6173666b6f20f54c5b
 SDK source: https://github.com/Free-Ink/freeink-sdk/tree/6a208c0c46cce99bafa334bc4f171f5e558c5195
 
 CrossMono's and CrossPoint's own code is under the MIT licence (LICENSE, below).
@@ -62,8 +62,8 @@ their licences and where to find each licence text. Each release also has the
 asset crossmono-<version>-LICENSE.txt, which holds this file and the full text
 of every licence named here (section 2).
 
-Checked for CrossMono 0.1.0: CrossPoint base 2.0.0 (42d58daa), FreeInk SDK
-5e94fe7, platform pioarduino 55.03.311, build environment papermono-gh_release.
+Checked for CrossMono 0.2.1: CrossPoint base 2.0.0 (42d58daa), FreeInk SDK
+6a208c0, platform pioarduino 55.03.311, build environment papermono-gh_release.
 Paths are relative to the repository root. Paths under .pio/libdeps/ exist
 after a build; the libraries come from the sources named in platformio.ini.
 
