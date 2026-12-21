@@ -29,12 +29,14 @@ jobs:
         with:
           ref: ${{ inputs.ref || github.sha }}
 
-      # Only these paths are served; CLAUDE.md, scripts/ and .github/ are not.
+      # Only these paths are served; CLAUDE.md, scripts/ and .github/ are not. ota/ exists after the first publish
+      # that writes the candidate channel.
       - name: Collect the site
         run: |
           mkdir _site
           cp index.html manifest.json manifest-rc.json _site/
           cp -R firmware _site/
+          if [ -d ota ]; then cp -R ota _site/; fi
 
       - uses: actions/upload-pages-artifact@v5
         with:

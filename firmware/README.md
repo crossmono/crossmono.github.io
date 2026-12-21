@@ -15,6 +15,15 @@ The web flasher serves CrossMono's full image from this site, so the browser loa
   use them. With no release in a channel, the file has an empty `version` and no `builds`, and the page shows
   "no release yet" for it.
 - Publishing a final release clears `manifest-rc.json` when its candidate is for that release or an older one.
+- `ota/candidate.json` at the site root is the candidate channel. Devices with Settings → System → Release Candidates
+  on (CrossMono 0.2.2 and later) read it instead of GitHub's latest release (nandanito/crossmono ADR 0016). It has the
+  fields of a GitHub release that the firmware reads (`tag_name`, then `assets` with `name`, `browser_download_url`
+  and `size`), and it names the OTA image on the GitHub release, which the device downloads from there. A publish
+  writes it for a candidate, and for a final release when no later candidate is out, so a device that stays on the
+  channel also gets the final releases. Without the file, devices on the channel see "No update available".
+- To withdraw a test build, run the workflow with the current stable tag and `withdraw_candidate`. It empties
+  `manifest-rc.json` and points `ota/candidate.json` at the stable release again, so the page and the channel stop
+  offering the test build together. Devices that installed it keep it until a newer version comes.
 - A publish keeps the folders that the two manifests point at, and the ones they pointed at before it; it deletes
   the rest. GitHub Pages and its CDN cache files for 10 minutes, so a cached old manifest can still point at the
   previous folder for a while. Publishing the same tag again deletes nothing. Leave 10 minutes between publishes of
@@ -28,7 +37,8 @@ Do not edit these files by hand. The `publish-firmware` workflow writes them:
 
 ```sh
 gh workflow run publish-firmware.yml --repo crossmono/crossmono.github.io -f tag=<tag>
+gh workflow run publish-firmware.yml --repo crossmono/crossmono.github.io -f tag=<stable tag> -f withdraw_candidate=true
 ```
 
-It downloads the four files from the release, checks them against `SHA256SUMS`, runs
+It downloads four files from the release and the OTA image (for its size), checks them against `SHA256SUMS`, runs
 `scripts/publish-firmware.sh`, commits to `main`, and deploys the site.

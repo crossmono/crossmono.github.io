@@ -10,8 +10,10 @@ ADR 0009 for install). Where this file says nothing, those rules apply. Maintain
 - `index.html`: the whole page, no build step. ESP Web Tools is loaded from unpkg at an exact version.
 - `manifest.json` (stable) and `manifest-rc.json` (test build): what the install buttons use.
   `firmware/<tag>/`: the full image, the release manifest, the licence file and `SHA256SUMS`. See [firmware/README.md](firmware/README.md).
-- `.github/workflows/pages.yml` deploys the site on every push to `main`. Only `index.html`, the two manifests and
-  `firmware/` are served; a new file to serve must be added to its "Collect the site" step.
+- `ota/candidate.json`: the candidate channel that devices with Release Candidates on read for updates over Wi-Fi
+  (firmware ADR 0016). Written by the publish run; see [firmware/README.md](firmware/README.md).
+- `.github/workflows/pages.yml` deploys the site on every push to `main`. Only `index.html`, the two manifests,
+  `firmware/` and `ota/` are served; a new file to serve must be added to its "Collect the site" step.
 - `.github/workflows/publish-firmware.yml` (run by hand with a tag) copies a release into `firmware/<tag>/`,
   updates the manifests through `scripts/publish-firmware.sh`, commits to `main` as github-actions[bot] (unsigned)
   and deploys. A branch rule on `main` that requires PRs or signed commits would block that push; give the bot a
@@ -23,7 +25,8 @@ ADR 0009 for install). Where this file says nothing, those rules apply. Maintain
   change. Never run `publish-firmware` without his go-ahead, and never create tags or releases.
 - Branch → PR → merge commit. Semantic PR titles (`feat:`, `fix:`, `docs:`, `chore:`). Commits are SSH-signed through
   1Password; if signing fails, ask Nandan to unlock 1Password; never bypass signing. No assistant trailers.
-- Do not edit `firmware/` or the two manifests by hand; the workflow owns them.
+- Do not edit `firmware/`, the two manifests or `ota/` by hand; the workflow owns them. To withdraw a test build, run
+  `publish-firmware` with the current stable tag and `withdraw_candidate` (see [firmware/README.md](firmware/README.md)).
 - Use the wording from ADR 0002: "CrossMono is independent community firmware. It is not affiliated with or
   supported by M5Stack. PaperMono is a product of M5Stack."
 - The page tells users what a USB install erases (Bluetooth pairings, keys of protected books) and what stays
