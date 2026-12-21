@@ -23,7 +23,8 @@ The web flasher serves CrossMono's full image from this site, so the browser loa
   channel also gets the final releases. Without the file, devices on the channel see "No update available".
 - To withdraw a test build, run the workflow with the current stable tag and `withdraw_candidate`. It empties
   `manifest-rc.json` and points `ota/candidate.json` at the stable release again, so the page and the channel stop
-  offering the test build together. Devices that installed it keep it until a newer version comes.
+  offering the test build together. Devices that installed it keep it until a newer version comes. If the deploy of
+  that run fails, run it again.
 - A publish keeps the folders that the two manifests point at, and the ones they pointed at before it; it deletes
   the rest. GitHub Pages and its CDN cache files for 10 minutes, so a cached old manifest can still point at the
   previous folder for a while. Publishing the same tag again deletes nothing. Leave 10 minutes between publishes of

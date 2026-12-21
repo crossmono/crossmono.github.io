@@ -8,7 +8,7 @@
 #
 # Usage, from the site root: scripts/publish-firmware.sh [--withdraw-candidate] <tag> <dir>
 # --withdraw-candidate takes the test build off the page and the channel; <tag> must be the current stable release,
-# which the channel then names again.
+# which the channel then names again. It is safe to run again.
 # <dir> holds the release assets crossmono-<tag>-papermono-full.bin, manifest.json,
 # crossmono-<tag>-LICENSE.txt (every licence of the image, linked from the page), the OTA image
 # crossmono-<tag>-papermono.bin (only its size is used; devices download it from the GitHub release) and SHA256SUMS.
@@ -72,9 +72,9 @@ candidate=$(version_of manifest-rc.json)
 previous_stable=$stable
 previous_candidate=$candidate
 
+# A withdrawal with no test build left republishes the stable release, so a run whose deploy failed can be repeated.
 if [ "$withdraw" = 1 ]; then
   [ "$tag" = "$stable" ] || die "--withdraw-candidate needs the current stable release ($stable), not $tag"
-  [ -n "$candidate" ] || die "there is no test build to withdraw"
 fi
 
 if [[ $tag == *-rc.* ]]; then
