@@ -1,9 +1,11 @@
 name: Publish firmware
 
 # Copies a CrossMono release into firmware/<tag>/, points manifest.json (final release) or manifest-rc.json
-# (release candidate) at it, prunes old folders (firmware/README.md), commits to main and deploys the site.
+# (release candidate) at it, prunes old folders (firmware/README.md), writes the candidate channel
+# ota/candidate.json, commits to main and deploys the site.
 # Run it on main after the release exists:
 #   gh workflow run publish-firmware.yml --repo crossmono/crossmono.github.io -f tag=0.1.0-rc.1
+# To withdraw a test build, run it with the current stable tag and -f withdraw_candidate=true.
 # If the push fails because main moved during the run, run it again.
 
 on:
@@ -13,6 +15,11 @@ on:
         description: Release tag in nandanito/crossmono, for example 0.1.0-rc.1 or 0.1.0
         required: true
         type: string
+      withdraw_candidate:
+        description: Take the test build off the page and the candidate channel (tag = the current stable release)
+        required: false
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -39,6 +46,7 @@ jobs:
     env:
       GH_TOKEN: ${{ github.token }}
       TAG: ${{ inputs.tag }}
+      WITHDRAW: ${{ inputs.withdraw_candidate }}
     steps:
       - uses: actions/checkout@v6
 
@@ -60,15 +68,21 @@ jobs:
         run: |
           gh release download "$TAG" --repo "$FIRMWARE_REPO" --dir "$RUNNER_TEMP/release" \
             --pattern "crossmono-$TAG-papermono-full.bin" --pattern manifest.json --pattern SHA256SUMS \
-            --pattern "crossmono-$TAG-LICENSE.txt"
+            --pattern "crossmono-$TAG-LICENSE.txt" --pattern "crossmono-$TAG-papermono.bin"
 
       - name: Write the folder and the manifests
-        run: scripts/publish-firmware.sh "$TAG" "$RUNNER_TEMP/release"
+        run: |
+          if [ "$WITHDRAW" = true ]; then
+            scripts/publish-firmware.sh --withdraw-candidate "$TAG" "$RUNNER_TEMP/release"
+          else
+            scripts/publish-firmware.sh "$TAG" "$RUNNER_TEMP/release"
+          fi
 
       - name: Commit and push
         id: commit
         run: |
           git add -A manifest.json manifest-rc.json firmware
+          if [ -e ota ]; then git add -A ota; fi
           if git diff --cached --quiet; then
             echo "Nothing changed."
           else
